@@ -403,8 +403,9 @@ func isOff(_ ev: EKEvent) -> Bool {
 }
 
 /// "coverage" events count whoever made them and can be all-day or span several days.
+/// Any title containing "coverage" counts, in any case, e.g. "Coverage (Sam)".
 func isCoverage(_ ev: EKEvent) -> Bool {
-    ev.status != .canceled && normalized(ev.title) == coverageTitle
+    ev.status != .canceled && normalized(ev.title).contains(coverageTitle)
 }
 
 /// Every day an event touches, e.g. an all-day "off" from 11/12 to 11/15.

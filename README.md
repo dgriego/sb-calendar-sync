@@ -57,7 +57,7 @@ Forgot a command? Run `~/.local/bin/outlook-sync --help`.
 |---|---|---|
 | `triggerTitle` | `"S"` | Title of the Exchange event to look for (exact match, ignores case and spaces around it) |
 | `offTitle` | `"off"` | Title of the Exchange event that marks a day off. Days it covers get no Work event |
-| `coverageTitle` | `"coverage"` | Title of the Exchange event that must also be on an "S" day before SB is added |
+| `coverageTitle` | `"coverage"` | Word that must appear in the title of an Exchange event on an "S" day before SB is added. Matches anywhere in the title, in any case, e.g. "Coverage (Sam)" |
 | `eventTitle` | `"SB"` | Title of the event created in your Work calendar |
 | `durationHours` | `8` | Hours worked (`8.5` works too) |
 | `lunchMinutes` | `30` | Paid lunch added on top, so 8 + 30 min makes an 8½-hour event. `0` for none. Together with `durationHours`, at most 24 hours |
@@ -104,8 +104,9 @@ Notes:
   two, the earliest one is used and the log shows a warning.
 - All-day and canceled "S" events are ignored.
 - "off" and "coverage" can be timed events, all-day events or span several
-  days. They count no matter who made them. Both match the exact title,
-  ignoring case and spaces around it.
+  days. They count no matter who made them. "off" must be the whole title, ignoring
+  case and spaces around it. "coverage" just has to appear somewhere in the
+  title, so "Coverage (Sam)" or "PM coverage" count.
 - If coverage disappears from a day that already has SB, SB is removed the same
   way as when "S" disappears (on the next run that still can't find it).
 - Only "S" events you made yourself count. Invites from other people named
