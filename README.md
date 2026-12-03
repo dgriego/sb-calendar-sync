@@ -1,7 +1,7 @@
 # outlook-sync
 
 For every day that has an event named **"S"** in your Exchange calendar, this
-creates an **8-hour event titled "SB" in your Apple "Work" calendar** that starts when "S"
+creates an **8½-hour event (8 hours plus a 30-minute paid lunch) titled "SB" in your Apple "Work" calendar** that starts when "S"
 ends. A day only gets one if it also has a **"coverage"** event. Days without
 "S" or coverage get nothing, and so do days with an event named **"off"**.
 
@@ -59,7 +59,8 @@ Forgot a command? Run `~/.local/bin/outlook-sync --help`.
 | `offTitle` | `"off"` | Title of the Exchange event that marks a day off. Days it covers get no Work event |
 | `coverageTitle` | `"coverage"` | Title of the Exchange event that must also be on an "S" day before SB is added |
 | `eventTitle` | `"SB"` | Title of the event created in your Work calendar |
-| `durationHours` | `8` | Length of the created event, up to 24 (`8.5` works too) |
+| `durationHours` | `8` | Hours worked (`8.5` works too) |
+| `lunchMinutes` | `30` | Paid lunch added on top, so 8 + 30 min makes an 8½-hour event. `0` for none. Together with `durationHours`, at most 24 hours |
 | `location` | none | Optional location to put on the created event |
 | `daysBack` / `daysAhead` | `7` / `21` | Which days to sync (0–365 back, 1–365 ahead) |
 

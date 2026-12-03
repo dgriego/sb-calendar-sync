@@ -1,5 +1,5 @@
 // outlook-sync — for every day that has an "S" event in your Exchange
-// calendar, create an 8-hour event in your Apple "Work" calendar that starts
+// calendar, create an 8½-hour event (8 hours + 30-min paid lunch) in your Apple "Work" calendar that starts
 // when "S" ends. A day only counts if it also has a "coverage" event. Days
 // without "S" or coverage, or with an "off" event, get no event.
 //
@@ -32,6 +32,7 @@ struct Config: Codable {
     var coverageTitle: String?     // default "coverage"
     var eventTitle: String?        // default "SB"
     var durationHours: Double?     // default 8
+    var lunchMinutes: Int?         // default 30, paid lunch added on top of durationHours
     var location: String?
     var daysBack: Int?             // default 7
     var daysAhead: Int?            // default 21
@@ -58,6 +59,7 @@ enum Default {
     static let coverageTitle = "coverage"
     static let eventTitle = "SB"
     static let durationHours = 8.0
+    static let lunchMinutes = 30
     static let daysBack = 7
     static let daysAhead = 21
     static let scheduleEveryDays = 1
@@ -180,6 +182,7 @@ if args.contains("--show-config") {
     row("offTitle", c.offTitle, default: Default.offTitle)
     row("eventTitle", c.eventTitle, default: Default.eventTitle)
     row("durationHours", c.durationHours.map { $0 == $0.rounded() ? "\(Int($0))" : "\($0)" }, default: Int(Default.durationHours))
+    row("lunchMinutes", c.lunchMinutes, default: Default.lunchMinutes)
     row("location", c.location)
     row("daysBack", c.daysBack, default: Default.daysBack)
     row("daysAhead", c.daysAhead, default: Default.daysAhead)
@@ -295,7 +298,9 @@ let triggerTitle = normalized(cfg.triggerTitle ?? Default.triggerTitle)
 let offTitle = normalized(cfg.offTitle ?? Default.offTitle)
 let coverageTitle = normalized(cfg.coverageTitle ?? Default.coverageTitle)
 let eventTitle = cfg.eventTitle ?? Default.eventTitle
-let duration = (cfg.durationHours ?? Default.durationHours) * 3600
+let lunchMinutes = cfg.lunchMinutes ?? Default.lunchMinutes
+// The work hours plus a paid lunch, e.g. 8 h + 30 min = an 8½-hour event.
+let duration = (cfg.durationHours ?? Default.durationHours) * 3600 + Double(lunchMinutes) * 60
 let eventLocation = cfg.location.flatMap { $0.isEmpty ? nil : $0 }
 let daysBack = cfg.daysBack ?? Default.daysBack
 let daysAhead = cfg.daysAhead ?? Default.daysAhead
@@ -305,7 +310,10 @@ guard !offTitle.isEmpty, offTitle != triggerTitle else { fail("offTitle can't be
 guard !coverageTitle.isEmpty, coverageTitle != triggerTitle, coverageTitle != offTitle else {
     fail("coverageTitle can't be empty or the same as triggerTitle or offTitle.")
 }
-guard duration > 0, duration <= 24 * 3600 else { fail("durationHours must be more than 0 and at most 24.") }
+guard (0...240).contains(lunchMinutes) else { fail("lunchMinutes must be between 0 and 240.") }
+guard (cfg.durationHours ?? Default.durationHours) > 0, duration <= 24 * 3600 else {
+    fail("durationHours must be more than 0, and durationHours plus lunchMinutes at most 24 hours.")
+}
 guard (0...365).contains(daysBack) else { fail("daysBack must be between 0 and 365.") }
 guard (1...365).contains(daysAhead) else { fail("daysAhead must be between 1 and 365.") }
 guard (1...365).contains(cfg.scheduleEveryDays ?? Default.scheduleEveryDays) else { fail("scheduleEveryDays must be between 1 and 365.") }
